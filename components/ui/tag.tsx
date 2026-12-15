@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
 type TagProps = {
@@ -25,10 +28,12 @@ export function Tag({ children, tone = "default", className }: TagProps) {
 
 /** Visible marker for placeholder content, so nothing fake reads as real. */
 export function SampleBadge({ className }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <Tag tone="amber" className={className}>
-      <span aria-hidden className="mr-1">●</span>Sample
-      <span className="sr-only"> — placeholder content</span>
+      <span aria-hidden className="me-1">●</span>
+      {t.common.sample}
+      <span className="sr-only">{t.common.sampleSr}</span>
     </Tag>
   );
 }

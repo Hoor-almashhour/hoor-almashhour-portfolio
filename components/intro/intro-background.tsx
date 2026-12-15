@@ -1,7 +1,9 @@
+import { BinaryRain } from "@/components/background/binary-rain";
+
 /**
- * Atmospheric background for the intro: deep green gradient with glows, faint
- * grid, circuit traces, slowly drifting light lines and falling binary columns.
- * Pure markup + CSS (styles live in globals.css under "Intro screen").
+ * Atmospheric background for the intro: themed gradient with glows, faint
+ * grid, circuit traces, slowly drifting light lines and the binary rain canvas.
+ * Markup + CSS (styles live in globals.css under "Intro screen").
  */
 
 /** Long diagonal "light lines" in a 1440×900 space; each drifts on its own loop. */
@@ -18,8 +20,6 @@ const lines: Array<[number, number, number, number]> = [
 const particles: Array<[number, number]> = [
   [245, 285], [885, 240], [510, 540], [1140, 615], [700, 160], [330, 760],
 ];
-
-const BINARY_COLUMNS = 14;
 
 export function IntroBackground() {
   return (
@@ -56,14 +56,10 @@ export function IntroBackground() {
         ))}
       </svg>
 
-      <div className="intro-binary absolute inset-0">
-        {Array.from({ length: BINARY_COLUMNS }, (_, i) => (
-          <span key={i}>00110001</span>
-        ))}
-      </div>
+      <BinaryRain intensity={1.2} density={1.1} maxFps={60} className="absolute inset-0 h-full w-full" />
 
-      {/* Vignette keeps the centre readable and darkens the corners like the reference */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" />
+      {/* Vignette keeps the centre readable and frames the corners */}
+      <div className="intro-vignette absolute inset-0" />
     </div>
   );
 }

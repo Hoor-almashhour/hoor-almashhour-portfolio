@@ -6,9 +6,10 @@ import type { ProjectCategory } from "@/content/types";
  * Each category gets its own motif: UI wireframe, API terminal, or both.
  */
 export function ProjectVisual({ category, seed }: { category: ProjectCategory; seed: number }) {
+  // Decorative mock-ups of code/UI: always laid out left-to-right.
   return (
-    <div aria-hidden className="absolute inset-0 bg-dots">
-      <div className="absolute inset-0 bg-gradient-to-br from-signal/[0.06] via-transparent to-amber/[0.04]" />
+    <div aria-hidden dir="ltr" className="absolute inset-0 bg-dots">
+      <div className="absolute inset-0 bg-gradient-to-br from-signal/[0.06] via-transparent to-pulse/[0.05]" />
       <div className="absolute inset-x-5 top-12 bottom-4 sm:inset-x-6">
         {category === "frontend" && <UiMock seed={seed} />}
         {category === "backend" && <ApiMock seed={seed} />}

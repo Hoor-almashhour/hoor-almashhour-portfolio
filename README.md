@@ -2,7 +2,7 @@
 
 A terminal-inspired, single-page developer portfolio built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Framer Motion** and **Supabase**.
 
-Sections: Hero · About (`profile.json`) · Experience (`career.log`) · Projects (`deployments/`, filterable) · Tech Stack (`stack.config`) · Backend Showcase (`server.runtime`) · Contact (`open_channel()`).
+Sections: Hero · Education (`education.log`) · Experience (`career.log`) · Skills & Tech Stack (`stack.config`) · Featured Projects (`featured/`) · All Projects (`deployments/`, filterable, with details dialogs) · Contact (`open_channel()`).
 
 ---
 
@@ -32,18 +32,21 @@ All personal content lives in **`/content`**. You never need to touch components
 
 | File                    | Contains                                                          |
 | ----------------------- | ----------------------------------------------------------------- |
-| `content/site.ts`       | Name, role, intro, location, links, stats, portrait, résumé      |
-| `content/profile.ts`    | Bio, frontend/backend expertise, education, certifications       |
+| `content/site.ts`       | Name, role, intro, location, contact & social links, CV          |
+| `content/profile.ts`    | Education, training, certifications                              |
 | `content/experience.ts` | Work timeline (newest first)                                      |
-| `content/projects.ts`   | Projects: category, tech, screenshot, GitHub and live links      |
+| `content/projects.ts`   | Projects: details, features, screenshots, GitHub & demo links, `featured` flag |
 | `content/stack.ts`      | Technologies grouped by layer                                     |
-| `content/backend.ts`    | Backend capability showcase and code snippets                     |
+| `content/ar.ts`         | Arabic translation of the text above (links, tech, code shared)   |
+
+**Languages.** The site is bilingual: English (default, LTR) and Arabic (RTL), switched instantly from the **EN | AR** control in the navbar and remembered in `localStorage`. When you edit content, update the matching text in `content/ar.ts`. Projects are matched by `slug`, stack groups by `id`, and lists by position. Anything you leave out falls back to English. Interface copy (buttons, labels, errors) lives in `lib/i18n/messages.ts`.
+
+**Themes.** Dark (default) and light, toggled from the navbar and remembered in `localStorage`. An inline script applies the stored theme and language before first paint, so neither ever flashes. Colours are CSS tokens in `app/globals.css`: the `@theme` block holds the dark palette, `html[data-theme="light"]` the light one.
 
 Honesty rules built in:
 
 - Entries with `sample: true` show a visible **SAMPLE** badge. Remove the flag once an entry is real.
 - Empty links (`github`, `live`, social channels, résumé) are **not rendered**, so there are no dead or fake links.
-- Stats set to `null` display `--` instead of an invented number.
 - `templateMode: true` shows a notice in the hero. Set it to `false` when you're done.
 
 **Images**
@@ -90,12 +93,15 @@ If Supabase is **not** configured, the API returns `503 not_configured`, and the
 ```
 app/            layout (fonts, SEO), page, api/contact, sitemap, robots, OG image, icon
 components/
-  layout/       navbar, footer, boot screen, social links, template notice
-  sections/     hero, about, experience, projects, stack, backend, contact
-  ui/           section shell, terminal window, tags, buttons, counter, typewriter, reveal
+  background/   binary rain canvas (shared by the intro and the page)
+  layout/       navbar, language/theme controls, footer, social links, template notice
+  sections/     hero, education, experience, projects, stack, contact
+  ui/           section shell, terminal window, tags, buttons, typewriter, reveal
   …             hero/, projects/, backend/, contact/, experience/ feature parts
 content/        ✏️ all editable data
 lib/contact/    schema, rate limiter, framework-free service (unit tested)
+lib/i18n/       interface copy (en/ar), useI18n hook, contact-error translation
+lib/preferences.ts  theme + language stores and the pre-paint script
 lib/server/     Supabase + Resend adapters (server-only)
 supabase/       SQL migration
 tests/          unit (Vitest) and e2e (Playwright + axe)
@@ -105,5 +111,6 @@ tests/          unit (Vitest) and e2e (Playwright + axe)
 
 - Semantic landmarks, a skip link, `aria-current` on the active nav item, a focus-trapped mobile menu, and keyboard-operable tabs and filters.
 - Every animation respects `prefers-reduced-motion`. The boot screen is pure CSS, so it can't hide content even without JavaScript.
-- The page is prerendered as static HTML, fonts are self-hosted via `next/font`, and background effects are SVG and CSS only.
+- The page is prerendered as static HTML, and fonts are self-hosted via `next/font`. Arabic fonts (Cairo, IBM Plex Sans Arabic) are not preloaded, so English visitors never download them.
+- The binary rain is one `<canvas>` of pre-rendered glyph sprites. It runs at up to 30 fps (60 on the short intro) and halves its frame rate on slow devices. It pauses in hidden tabs and under the intro, draws a single static frame for reduced motion, and never receives pointer events.
 - Security headers are set (`X-Frame-Options`, `nosniff`, HSTS, `Referrer-Policy`, `Permissions-Policy`).

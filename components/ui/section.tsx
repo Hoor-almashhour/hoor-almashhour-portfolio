@@ -7,15 +7,20 @@ type SectionProps = {
   index: number;
   /** Plain-language kicker, e.g. "About". */
   kicker: string;
-  /** Terminal-style title, e.g. "profile.json". */
+  /** Heading. In English this is the terminal-style name, e.g. "profile.json". */
   title: string;
+  /**
+   * Terminal-style name of the section. When it differs from `title` (i.e. in
+   * a translation) it is shown as a small code label next to the kicker.
+   */
+  code?: string;
   description?: string;
   children: ReactNode;
   className?: string;
 };
 
 /** Section shell with the numbered, terminal-styled header used site-wide. */
-export function Section({ id, index, kicker, title, description, children, className }: SectionProps) {
+export function Section({ id, index, kicker, title, code, description, children, className }: SectionProps) {
   const headingId = `${id}-heading`;
   const [base, ext] = splitTitle(title);
 
@@ -31,6 +36,12 @@ export function Section({ id, index, kicker, title, description, children, class
             <span className="text-signal">{pad(index)}</span>
             <span aria-hidden className="h-px w-10 bg-line-strong" />
             <span>{kicker}</span>
+            {code && code !== title && (
+              <span dir="ltr" className="font-mono text-[11px] tracking-normal text-dim/80 normal-case">
+                <span aria-hidden className="text-signal/70">~/</span>
+                {code}
+              </span>
+            )}
           </p>
           <h2
             id={headingId}
@@ -38,7 +49,7 @@ export function Section({ id, index, kicker, title, description, children, class
           >
             {base}
             {ext && <span className="text-signal">{ext}</span>}
-            <span aria-hidden className="ml-1 inline-block h-[0.8em] w-[0.45em] translate-y-[0.08em] animate-blink bg-signal/80" />
+            <span aria-hidden className="ms-1 inline-block h-[0.8em] w-[0.45em] translate-y-[0.08em] animate-blink bg-signal/80" />
           </h2>
           {description && (
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{description}</p>

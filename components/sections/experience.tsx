@@ -1,31 +1,38 @@
+"use client";
+
 import { ArrowUpRight } from "lucide-react";
 import { ScrollLine } from "@/components/experience/scroll-line";
 import { Reveal } from "@/components/ui/reveal";
 import { Section } from "@/components/ui/section";
 import { SampleBadge, Tag } from "@/components/ui/tag";
-import { experience } from "@/content/experience";
+import { messages } from "@/lib/i18n/messages";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
 export function Experience() {
+  const { t, content } = useI18n();
+  const copy = t.sections.experience;
+
   return (
     <Section
       id="experience"
       index={2}
-      kicker="Experience"
-      title="career.log"
-      description="A chronological log of roles and responsibilities, most recent first."
+      kicker={copy.kicker}
+      title={copy.title}
+      code={messages.en.sections.experience.title}
+      description={copy.description}
     >
       <ScrollLine>
         <ol className="space-y-10">
-          {experience.map((job, i) => {
-            const current = job.end.toLowerCase() === "present";
+          {content.experience.map((job, i) => {
+            const current = job.current;
             return (
-              <li key={i} className="relative grid gap-4 pl-10 md:grid-cols-[184px_1fr] md:gap-10 md:pl-0">
+              <li key={i} className="relative grid gap-4 ps-10 md:grid-cols-[184px_1fr] md:gap-10 md:ps-0">
                 {/* Node */}
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute top-1.5 left-0 grid size-[15px] place-items-center rounded-full border bg-bg md:left-[176px]",
+                    "absolute start-0 top-1.5 grid size-[15px] place-items-center rounded-full border bg-bg md:start-[176px]",
                     current ? "border-signal" : "border-line-strong",
                   )}
                 >
@@ -33,7 +40,7 @@ export function Experience() {
                 </span>
 
                 {/* Period */}
-                <Reveal className="md:pr-10 md:text-right">
+                <Reveal className="md:pe-10 md:text-end">
                   <p className="font-mono text-xs tracking-wider text-muted uppercase">
                     <time>{job.start}</time> <span className="text-dim">→</span>{" "}
                     <time className={current ? "text-signal" : undefined}>{job.end}</time>
@@ -55,17 +62,17 @@ export function Experience() {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 hover:underline"
                             >
-                              @{job.company} <ArrowUpRight size={13} aria-hidden />
+                              @{job.company} <ArrowUpRight size={13} aria-hidden className="rtl:-scale-x-100" />
                             </a>
                           ) : (
                             <>@{job.company}</>
                           )}
-                          <span className="text-dim"> · {job.location}</span>
+                          {job.location && <span className="text-dim"> · {job.location}</span>}
                         </p>
                       </div>
                       <div className="flex gap-2">
                         {job.sample && <SampleBadge />}
-                        {current && <Tag tone="signal">Active</Tag>}
+                        {current && <Tag tone="signal">{t.experience.active}</Tag>}
                       </div>
                     </header>
 
@@ -75,14 +82,14 @@ export function Experience() {
                       <ul className="mt-4 space-y-2">
                         {job.highlights.map((h, j) => (
                           <li key={j} className="flex gap-3 text-[15px] text-muted">
-                            <span aria-hidden className="font-mono text-signal">›</span>
+                            <span aria-hidden className="font-mono text-signal rtl:-scale-x-100">›</span>
                             {h}
                           </li>
                         ))}
                       </ul>
                     )}
 
-                    <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
+                    <ul className="mt-5 flex flex-wrap gap-2" aria-label={t.experience.technologies}>
                       {job.tech.map((t) => (
                         <li key={t}>
                           <Tag>{t}</Tag>

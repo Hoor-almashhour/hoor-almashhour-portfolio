@@ -1,6 +1,7 @@
 /**
- * Decorative hero background: masked grid, glow, an animated node network
- * and a slow scanline. Pure SVG + CSS (no JS), GPU-friendly.
+ * Decorative hero background: masked grid, green/blue glows, an animated node
+ * network and a slow scanline. Pure SVG + CSS (no JS), GPU-friendly. It sits
+ * on top of the site-wide binary rain and stays transparent so the rain shows.
  */
 const nodes: Array<[number, number]> = [
   [120, 140], [310, 90], [520, 210], [760, 120], [980, 230], [1110, 90],
@@ -21,11 +22,11 @@ export function TechBackground() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-grid mask-radial opacity-60" />
-      <div className="absolute top-[-20%] left-1/2 h-[60rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(61,255,162,0.10),transparent_60%)]" />
-      <div className="absolute right-[-10%] bottom-[-30%] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,rgba(255,181,71,0.05),transparent_60%)]" />
+      <div className="absolute top-[-20%] left-1/2 h-[60rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-signal)_10%,transparent),transparent_60%)] light:opacity-70" />
+      <div className="absolute end-[-10%] bottom-[-30%] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-pulse)_7%,transparent),transparent_60%)]" />
 
       <svg
-        className="absolute inset-0 h-full w-full opacity-70"
+        className="absolute inset-0 h-full w-full opacity-70 mask-fade-y"
         viewBox="0 0 1200 800"
         preserveAspectRatio="xMidYMid slice"
       >
@@ -72,7 +73,6 @@ export function TechBackground() {
       </svg>
 
       <div className="absolute inset-x-0 top-0 h-40 animate-scan bg-gradient-to-b from-transparent via-signal/[0.035] to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-bg" />
     </div>
   );
 }

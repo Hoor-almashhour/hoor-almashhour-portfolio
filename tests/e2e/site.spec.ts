@@ -26,11 +26,14 @@ test.describe("structure & navigation", () => {
 
   test("renders all sections with a single h1", async ({ page }) => {
     await page.goto("/");
-    for (const id of ["home", "about", "experience", "projects", "stack", "backend", "contact"]) {
+    const order = ["home", "education", "experience", "stack", "projects", "all-projects", "contact"];
+    expect(await page.$$eval("main > section", (els) => els.map((e) => e.id))).toEqual(order);
+    for (const id of order) {
       await expect(page.locator(`section#${id}`)).toHaveCount(1);
     }
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page).toHaveTitle(/Full Stack Developer/);
+    await expect(page).toHaveTitle("Hoor Almashhour — Full-Stack Web Developer");
+    await expect(page.locator("h1")).toContainText("Hoor Almashhour");
   });
 
   test("nav links scroll to sections and mark the active one", async ({ page }) => {
@@ -62,14 +65,54 @@ test.describe("structure & navigation", () => {
 test.describe("projects", () => {
   test.beforeEach(({ page }) => skipIntro(page));
 
+  test("featured section shows the four highlighted projects", async ({ page }) => {
+    await page.goto("/");
+    const featured = page.locator("#projects article");
+    await expect(featured).toHaveCount(4);
+    for (const name of ["Angolo Della Pizza", "Rama Hamou Blogspot", "T2 Accessories", "Fusion"]) {
+      await expect(page.locator("#projects h3", { hasText: name })).toHaveCount(1);
+    }
+  });
+
+  test("every project card links to its GitHub repo and live demo", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator("#all-projects article");
+    await expect(cards).toHaveCount(12);
+    for (let i = 0; i < 12; i++) {
+      const card = cards.nth(i);
+      await expect(card.locator('a[href^="https://github.com/Hoor-almashhour/"]')).toHaveCount(1);
+      await expect(card.locator('a[href^="https://"]:not([href*="github.com"])')).toHaveCount(1);
+    }
+  });
+
+  test("details dialog opens with the full write-up and closes with Escape", async ({ page }) => {
+    await page.goto("/");
+    const opener = page.getByRole("button", { name: "Open details for EduPress" }).last();
+    await opener.scrollIntoViewIfNeeded();
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "EduPress" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("LearnPress LMS");
+    await expect(dialog.getByRole("link", { name: /live demo/ })).toHaveAttribute("href", "https://edu-press-brown.vercel.app");
+    await expect(dialog.getByRole("link", { name: /source code/ })).toHaveAttribute(
+      "href",
+      "https://github.com/Hoor-almashhour/Edu-Press",
+    );
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
   test("category filters show only matching projects", async ({ page }) => {
     await page.goto("/");
-    const grid = page.locator("#projects ul").first();
-    const all = await page.locator("#projects article").count();
+    const grid = page.locator("#all-projects ul").first();
+    const all = await page.locator("#all-projects article").count();
     expect(all).toBeGreaterThan(0);
+    // No backend-only projects, so no empty Backend filter is offered.
+    await expect(page.getByRole("button", { name: /^Backend/ })).toHaveCount(0);
 
     for (const [label, tag] of [
-      ["Backend", "Backend"],
       ["Frontend", "Frontend"],
       ["Full Stack", "Full Stack"],
     ] as const) {
@@ -87,7 +130,28 @@ test.describe("projects", () => {
 
     await page.getByRole("button", { name: /^All/ }).click();
     await page.waitForTimeout(500);
-    await expect(page.locator("#projects article")).toHaveCount(all);
+    await expect(page.locator("#all-projects article")).toHaveCount(all);
+  });
+});
+
+test.describe("contact details", () => {
+  test.beforeEach(({ page }) => skipIntro(page));
+
+  test("contact lists the real channels, address, socials and guarantee", async ({ page }) => {
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    await expect(contact.locator('a[href="mailto:houralmashhour@gmail.com"]')).toHaveCount(1);
+    await expect(contact.locator('a[href="tel:+905069727741"]')).toHaveCount(1);
+    await expect(contact).toContainText("Istanbul, Turkey");
+    for (const host of ["facebook.com", "x.com", "instagram.com", "linkedin.com"]) {
+      await expect(contact.locator(`a[href*="${host}"]`)).toHaveCount(1);
+    }
+    await expect(contact).toContainText("Try me out, risk free!");
+  });
+
+  test("hero offers the CV download", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#home").getByRole("link", { name: /Download CV/ })).toHaveAttribute("href", /drive\.google\.com/);
   });
 });
 
@@ -232,7 +296,7 @@ test.describe("intro screen", () => {
     const intro = page.locator(".intro-screen");
     await expect(intro).toBeVisible();
     const animated = await page
-      .locator(".intro-binary span, .intro-line, .intro-char")
+      .locator(".intro-line, .intro-char")
       .evaluateAll((els) => els.filter((el) => getComputedStyle(el).animationName !== "none").length);
     expect(animated).toBe(0);
     await expect(intro).toHaveCount(0, { timeout: 8000 });

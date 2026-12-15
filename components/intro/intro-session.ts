@@ -10,3 +10,6 @@ export const INTRO_SEEN_ATTR = "data-intro-seen";
  * hides the intro immediately, with no flash.
  */
 export const introScript = `try{if(sessionStorage.getItem("${INTRO_STORAGE_KEY}")){document.documentElement.setAttribute("${INTRO_SEEN_ATTR}","")}else{sessionStorage.setItem("${INTRO_STORAGE_KEY}","1")}}catch(e){}`;
+
+/** Set on <html> while the intro is on screen, so the page's background rain can pause. */
+export const INTRO_ACTIVE_ATTR = "data-intro-active";

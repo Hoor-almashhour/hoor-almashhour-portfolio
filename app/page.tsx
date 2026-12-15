@@ -1,23 +1,35 @@
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import { About } from "@/components/sections/about";
-import { Backend } from "@/components/sections/backend";
+import { AllProjects } from "@/components/sections/all-projects";
 import { Contact } from "@/components/sections/contact";
+import { Education } from "@/components/sections/education";
 import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
 import { Stack } from "@/components/sections/stack";
+import { profile } from "@/content/profile";
 import { site } from "@/content/site";
 
 export default function Home() {
-  const sameAs = [site.contact.github, site.contact.linkedin].filter(Boolean);
+  const sameAs = [
+    site.contact.github,
+    site.contact.linkedin,
+    site.socials.x,
+    site.socials.facebook,
+    site.socials.instagram,
+  ].filter(Boolean);
+  const degree = profile.education.find((e) => e.kind === "degree");
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: site.name,
     jobTitle: site.role,
     url: site.url,
+    image: site.portrait ? new URL(site.portrait, site.url).toString() : undefined,
+    email: site.contact.email ? `mailto:${site.contact.email}` : undefined,
+    address: { "@type": "PostalAddress", addressLocality: "Istanbul", addressCountry: "TR" },
     description: site.description,
+    ...(degree ? { alumniOf: { "@type": "CollegeOrUniversity", name: degree.institution } } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
 
@@ -30,11 +42,11 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
-        <About />
+        <Education />
         <Experience />
-        <Projects />
         <Stack />
-        <Backend />
+        <Projects />
+        <AllProjects />
         <Contact />
       </main>
       <Footer />

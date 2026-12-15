@@ -11,6 +11,8 @@ import {
   type ContactFieldErrors,
   type ContactResponse,
 } from "@/lib/contact/schema";
+import { localizeFieldError } from "@/lib/i18n/contact-errors";
+import { useI18n } from "@/lib/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -18,16 +20,12 @@ type Values = Record<ContactField, string>;
 
 const empty: Values = { name: "", email: "", message: "" };
 
-const errorCopy: Record<string, string> = {
-  rate_limited: "Too many messages from this connection. Please wait a while and try again.",
-  not_configured: "The contact form isn't connected to a backend yet, so your message was NOT sent.",
-  forbidden: "This request was blocked. Please reload the page and try again.",
-  bad_request: "The request couldn't be processed. Please reload the page and try again.",
-  server_error: "Something went wrong on the server — your message was not saved. Please try again later.",
-  network: "Network error — check your connection and try again. Your message was not sent.",
-};
-
 export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
+  const { t } = useI18n();
+  const errorCopy = t.form.errors;
+  // Errors are stored as the schema's (English) messages and translated on render,
+  // so switching language updates them instantly.
+  const fieldError = (field: ContactField) => localizeFieldError(errors[field], t);
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
@@ -134,15 +132,13 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             className="rounded-lg border border-signal/40 bg-signal/[0.06] p-8 text-center outline-none"
           >
             <CircleCheck size={40} aria-hidden className="mx-auto text-signal" />
-            <p className="mt-4 font-display text-2xl font-semibold text-fg">Message received</p>
-            <p className="mt-2 text-muted">
-              Thanks for reaching out — your message was stored securely and I&apos;ll reply as soon as I can.
-            </p>
+            <p className="mt-4 font-display text-2xl font-semibold text-fg">{t.form.successTitle}</p>
+            <p className="mt-2 text-muted">{t.form.successBody}</p>
             <p className="mt-4 font-mono text-xs text-dim">
-              <span className="text-signal">201</span> · transmission complete
+              <span className="text-signal">201</span> · {t.form.transmission}
             </p>
             <button type="button" onClick={() => setStatus("idle")} className={buttonClasses("secondary", "mt-6")}>
-              Send another message
+              {t.form.sendAnother}
             </button>
           </motion.div>
         ) : (
@@ -160,10 +156,10 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             <div className="grid gap-5 sm:grid-cols-2">
               <Field
                 name="name"
-                label="Name"
+                label={t.form.name}
                 autoComplete="name"
                 value={values.name}
-                error={errors.name}
+                error={fieldError("name")}
                 maxLength={CONTACT_LIMITS.name.max}
                 onChange={onChange}
                 onBlur={() => onBlur("name")}
@@ -171,12 +167,12 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
               />
               <Field
                 name="email"
-                label="Email"
+                label={t.form.email}
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 value={values.email}
-                error={errors.email}
+                error={fieldError("email")}
                 maxLength={CONTACT_LIMITS.email.max}
                 onChange={onChange}
                 onBlur={() => onBlur("email")}
@@ -185,10 +181,10 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             </div>
             <Field
               name="message"
-              label="Message"
+              label={t.form.message}
               multiline
               value={values.message}
-              error={errors.message}
+              error={fieldError("message")}
               maxLength={CONTACT_LIMITS.message.max}
               onChange={onChange}
               onBlur={() => onBlur("message")}
@@ -197,7 +193,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             />
 
             {/* Honeypot — invisible to people, tempting to bots. */}
-            <div aria-hidden className="absolute -left-[10000px] h-px w-px overflow-hidden">
+            <div aria-hidden className="absolute -start-[10000px] h-px w-px overflow-hidden">
               <label>
                 Company
                 <input type="text" name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
@@ -216,7 +212,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
                   <p>{errorCopy[serverError] ?? errorCopy.server_error}</p>
                   {fallbackEmail && (serverError === "not_configured" || serverError === "server_error") && (
                     <p className="mt-1 text-muted">
-                      You can email me directly at{" "}
+                      {t.form.emailDirect}{" "}
                       <a href={`mailto:${fallbackEmail}`} className="text-signal underline-offset-4 hover:underline">
                         {fallbackEmail}
                       </a>
@@ -229,16 +225,16 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <p className="font-mono text-[11px] text-dim">
-                <span className="text-signal">●</span> validated server-side · rate limited · no tracking
+                <span className="text-signal">●</span> {t.form.footnote}
               </p>
               <button type="submit" disabled={submitting} className={buttonClasses("primary", "w-full sm:w-auto")}>
                 {submitting ? (
                   <>
-                    <LoaderCircle size={16} aria-hidden className="animate-spin" /> Sending…
+                    <LoaderCircle size={16} aria-hidden className="animate-spin" /> {t.form.sending}
                   </>
                 ) : (
                   <>
-                    Send message <Send size={15} aria-hidden />
+                    {t.form.send} <Send size={15} aria-hidden className="rtl:-scale-x-100" />
                   </>
                 )}
               </button>
@@ -274,6 +270,8 @@ function Field({ name, label, value, error, multiline, counter, maxLength, ...re
     name,
     value,
     maxLength,
+    // Follow the visitor's own writing direction; email addresses are always LTR.
+    dir: name === "email" ? "ltr" : "auto",
     required: true,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? errorId : undefined,
@@ -281,8 +279,8 @@ function Field({ name, label, value, error, multiline, counter, maxLength, ...re
     onChange: rest.onChange,
     onBlur: rest.onBlur,
     className: cn(
-      "w-full rounded-md border bg-bg/70 px-4 py-3 text-[15px] text-fg placeholder:text-dim transition-[border-color,box-shadow] outline-none",
-      "focus:border-signal/70 focus:shadow-[0_0_0_3px_rgba(61,255,162,0.12)] disabled:opacity-60",
+      "w-full rounded-md border bg-bg/70 px-4 py-3 light:bg-panel text-[15px] text-fg placeholder:text-dim transition-[border-color,box-shadow] outline-none",
+      "focus:border-signal/70 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-signal)_14%,transparent)] disabled:opacity-60",
       error ? "border-danger/70" : "border-line-strong hover:border-dim",
     ),
   };

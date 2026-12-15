@@ -1,55 +1,65 @@
 import type { SiteConfig } from "./types";
 
 /**
- * ✏️  EDIT ME — your identity and links.
- * Every value below is a placeholder. Replace them, then set
- * `templateMode: false` to remove the template notice.
+ * Identity, contact details and links.
+ * Sources: previous portfolio (hooralmashhour-portfolio.vercel.app) and the
+ * GitHub profile (github.com/Hoor-almashhour).
  */
 export const site: SiteConfig = {
-  templateMode: true,
+  templateMode: false,
 
-  name: "Your Name",
-  initials: "YN",
-  role: "Full Stack Developer",
+  name: "Hoor Almashhour",
+  initials: "HA",
+  role: "Full-Stack Web Developer",
   focusAreas: [
-    "Next.js & React interfaces",
-    "REST APIs & server logic",
-    "PostgreSQL data models",
-    "Secure authentication flows",
+    "React 19 · Next.js 16 · TypeScript",
+    "Frontend-focused full-stack developer",
+    "Responsive, user-friendly interfaces",
+    "Building ideas into digital experiences",
   ],
+  greeting: "Hey! I'm",
   intro:
-    "I design and build complete web products — from accessible, animated interfaces to the APIs, databases and security that power them. Replace this line with your own introduction.",
-  location: "Your City",
-  availability: "Open to opportunities",
-  portrait: null,
+    "I craft responsive websites where technology meets creativity — building exceptional digital experiences with modern frontend frameworks, and connecting them to the backend services that power them.",
+  location: "Istanbul, Turkey",
+  availability: "Available for freelance projects",
+  portrait: "/profile.webp",
 
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   description:
-    "Portfolio of a full stack developer building fast, accessible web applications with Next.js, TypeScript, Node.js and PostgreSQL.",
+    "Portfolio of Hoor Almashhour — Full-Stack Web Developer and Information Technology Engineering graduate building modern, responsive web applications with React, Next.js, TypeScript and Supabase.",
   keywords: [
-    "Full Stack Developer",
-    "Next.js",
+    "Hoor Almashhour",
+    "Full-Stack Web Developer",
+    "Frontend Developer",
     "React",
+    "Next.js",
     "TypeScript",
-    "Node.js",
-    "PostgreSQL",
+    "Tailwind CSS",
     "Supabase",
+    "Node.js",
+    "Istanbul",
     "Portfolio",
   ],
 
   contact: {
-    email: "",
-    github: "",
-    linkedin: "",
+    email: "houralmashhour@gmail.com",
+    phone: "+905069727741",
+    github: "https://github.com/Hoor-almashhour",
+    linkedin: "https://www.linkedin.com/in/hoor-almashhour",
     whatsapp: "",
   },
 
-  resume: "",
+  socials: {
+    facebook: "https://www.facebook.com/hour.almashhour",
+    x: "https://x.com/almashhourHour2",
+    instagram: "https://www.instagram.com/hoor.almashhour/",
+  },
 
-  stats: [
-    { label: "Years of experience", value: null, suffix: "+" },
-    { label: "Projects shipped", value: null, suffix: "+" },
-    { label: "APIs built", value: null, suffix: "+" },
-    { label: "Happy clients", value: null, suffix: "+" },
-  ],
+  resume: "https://drive.google.com/file/d/1leLAEThUCrSv2wsn8a3WmewXzpPCnmoz/view?usp=drivesdk",
+
+  guarantee: {
+    title: "Try me out, risk free!",
+    body: "If you're not happy with the design after the first draft, I'll refund your deposit,",
+    emphasis: "no questions asked.",
+  },
 };

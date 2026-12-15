@@ -32,7 +32,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", marginTop: 16, fontSize: 40, color: "#3dffa2" }}>{site.role}</div>
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#9aa3b2" }}>
-          UI · APIs · Databases · Security
+          React · Next.js · TypeScript · Supabase
         </div>
       </div>
     ),

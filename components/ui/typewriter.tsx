@@ -42,7 +42,7 @@ export function Typewriter({ phrases, className }: { phrases: string[]; classNam
       <span className="sr-only">{phrases.join(", ")}</span>
       <span aria-hidden className="whitespace-nowrap">
         {visible}
-        <span className="ml-0.5 inline-block h-[1em] w-[0.5ch] translate-y-[0.15em] animate-blink bg-signal" />
+        <span className="ms-0.5 inline-block h-[1em] w-[0.5ch] translate-y-[0.15em] animate-blink bg-signal" />
       </span>
     </span>
   );
