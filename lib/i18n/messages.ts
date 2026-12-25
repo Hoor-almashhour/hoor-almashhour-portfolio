@@ -53,7 +53,7 @@ const en = {
     projects: {
       kicker: "Featured projects",
       title: "featured/",
-      description: "Recent client work and full-stack builds — each one live, with its source code on GitHub.",
+      description: "Recent client work and full-stack builds — each one live, most with source code on GitHub.",
     },
     allProjects: {
       kicker: "All projects",
@@ -243,7 +243,7 @@ const ar: Messages = {
     projects: {
       kicker: "مشاريع مميّزة",
       title: "أبرز الأعمال",
-      description: "أحدث أعمالي للعملاء ومشاريعي المتكاملة — جميعها منشورة، وشيفرتها المصدرية على GitHub.",
+      description: "أحدث أعمالي للعملاء ومشاريعي المتكاملة — جميعها منشورة، ومعظمها بشيفرته المصدرية على GitHub.",
     },
     allProjects: {
       kicker: "جميع المشاريع",

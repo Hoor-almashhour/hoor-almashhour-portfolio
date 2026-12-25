@@ -13,11 +13,35 @@ const GITHUB = "https://github.com/Hoor-almashhour";
  * (hooralmashhour-portfolio.vercel.app), each repository's code and
  * package.json, and the live deployments. Every link below was checked.
  *
- * `featured: true` puts a project in the Featured Projects section (the same
- * four highlighted on the GitHub profile README). Every project also appears
+ * `featured: true` puts a project in the Featured Projects section (Om Tameem
+ * and the four highlighted on the GitHub profile README). Every project also appears
  * in All Projects.
  */
 export const projects: Project[] = [
+  {
+    slug: "omtameem",
+    name: "Om Tameem",
+    description:
+      "Arabic (RTL) library of audio lessons, Q&A and books for Dr. Azza Mohamed Rashad, rebuilt from WordPress with Next.js and Payload CMS.",
+    longDescription:
+      "A full rebuild of omtameem.com, moved from WordPress to Next.js with its content preserved. Visitors listen to lessons, read books in the browser and search the whole library, while editors manage everything from an Arabic control panel.",
+    features: [
+      "1,800+ audio lessons with a player that keeps playing between pages",
+      "In-browser book reader, with downloads",
+      "Nearly 1,500 questions and answers organised by topic, with site-wide search",
+      "Arabic control panel built on Payload CMS, with drafts",
+      "Content migrated from WordPress to PostgreSQL",
+    ],
+    category: "fullstack",
+    tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Payload CMS", "PostgreSQL"],
+    featured: true,
+    image: "/projects/omtameem.webp",
+    screenshot: "/projects/omtameem-full.webp",
+    // No `github`: the repository is private.
+    live: "https://omtameem.vercel.app",
+    date: "2026-12",
+    kind: "Client website",
+  },
   {
     slug: "angolo-della-pizza",
     name: "Angolo Della Pizza",

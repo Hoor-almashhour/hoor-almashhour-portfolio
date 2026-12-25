@@ -65,22 +65,23 @@ test.describe("structure & navigation", () => {
 test.describe("projects", () => {
   test.beforeEach(({ page }) => skipIntro(page));
 
-  test("featured section shows the four highlighted projects", async ({ page }) => {
+  test("featured section shows the five highlighted projects", async ({ page }) => {
     await page.goto("/");
     const featured = page.locator("#projects article");
-    await expect(featured).toHaveCount(4);
-    for (const name of ["Angolo Della Pizza", "Rama Hamou Blogspot", "T2 Accessories", "Fusion"]) {
+    await expect(featured).toHaveCount(5);
+    for (const name of ["Om Tameem", "Angolo Della Pizza", "Rama Hamou Blogspot", "T2 Accessories", "Fusion"]) {
       await expect(page.locator("#projects h3", { hasText: name })).toHaveCount(1);
     }
   });
 
-  test("every project card links to its GitHub repo and live demo", async ({ page }) => {
+  test("every project card links to its live demo, and to its GitHub repo unless that is private", async ({ page }) => {
     await page.goto("/");
     const cards = page.locator("#all-projects article");
-    await expect(cards).toHaveCount(12);
-    for (let i = 0; i < 12; i++) {
+    await expect(cards).toHaveCount(13);
+    for (let i = 0; i < 13; i++) {
       const card = cards.nth(i);
-      await expect(card.locator('a[href^="https://github.com/Hoor-almashhour/"]')).toHaveCount(1);
+      const isPrivate = (await card.locator("h3", { hasText: "Om Tameem" }).count()) > 0;
+      await expect(card.locator('a[href^="https://github.com/Hoor-almashhour/"]')).toHaveCount(isPrivate ? 0 : 1);
       await expect(card.locator('a[href^="https://"]:not([href*="github.com"])')).toHaveCount(1);
     }
   });
